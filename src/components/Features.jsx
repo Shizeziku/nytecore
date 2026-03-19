@@ -24,19 +24,65 @@ const features = [
   }
 ];
 
+// Additional animation variants for scroll effects
+const cardVariants = {
+  hidden: { 
+    opacity: 0,
+    y: 50,
+    scale: 0.9
+  },
+  visible: { 
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      type: "spring",
+      damping: 12,
+      stiffness: 100,
+      duration: 0.6
+    }
+  }
+};
+
 export default function Features() {
   return (
     <motion.section 
-      variants={stagger}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: "-100px" }}
+      viewport={{ once: true, amount: 0.2 }}
       className="features"
       id="features"
+      style={{
+        padding: '5rem 5%',
+        maxWidth: '1400px',
+        margin: '0 auto',
+        position: 'relative'
+      }}
     >
+      {/* Background decorative element */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0 }}
+        whileInView={{ opacity: 0.1, scale: 1 }}
+        transition={{ duration: 1 }}
+        style={{
+          position: 'absolute',
+          top: '20%',
+          right: '0',
+          width: '300px',
+          height: '300px',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, var(--primary), transparent 70%)',
+          filter: 'blur(60px)',
+          zIndex: -1
+        }}
+      />
+      
       <motion.h2 
-        variants={fadeUp}
-        className="section-title fade-in"
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+        viewport={{ once: true }}
+        className="section-title"
         style={{
           textAlign: 'center',
           fontSize: '2.5rem',
@@ -51,21 +97,95 @@ export default function Features() {
         Powerful Features
       </motion.h2>
       
-      <div className="features-grid">
+      <motion.div 
+        className="features-grid"
+        variants={stagger}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+          gap: '2rem',
+          marginTop: '3rem'
+        }}
+      >
         {features.map((feature, index) => (
           <motion.div 
             key={feature.title}
-            variants={fadeUp}
-            className={`feature-card fade-in ${index === 1 ? 'delay-1' : index === 2 ? 'delay-2' : index === 3 ? 'delay-3' : ''}`}
+            variants={cardVariants}
+            whileHover={{ 
+              y: -10,
+              boxShadow: '0 20px 40px rgba(108, 78, 244, 0.3)',
+              transition: { type: "spring", stiffness: 300 }
+            }}
+            className="feature-card"
+            style={{
+              background: 'var(--card-bg)',
+              borderRadius: '20px',
+              padding: '2rem',
+              border: '1px solid rgba(108, 78, 244, 0.1)',
+              backdropFilter: 'blur(10px)',
+              position: 'relative',
+              overflow: 'hidden',
+              cursor: 'pointer'
+            }}
           >
-            <div className="feature-icon">
-              <i className={feature.icon} style={{ fontSize: '2.5rem', marginBottom: '1.5rem' }}></i>
-            </div>
-            <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem', fontWeight: '600' }}>{feature.title}</h3>
-            <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{feature.description}</p>
+            {/* Animated gradient border on hover */}
+            <motion.div
+              initial={{ x: '-100%' }}
+              whileHover={{ x: '100%' }}
+              transition={{ duration: 0.8 }}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '5px',
+                background: 'linear-gradient(to right, var(--primary), var(--secondary), var(--accent))',
+              }}
+            />
+            
+            <motion.div 
+              className="feature-icon"
+              whileHover={{ rotate: 360, scale: 1.1 }}
+              transition={{ duration: 0.6 }}
+            >
+              <i className={feature.icon} style={{ fontSize: '2.5rem', marginBottom: '1.5rem', color: 'var(--accent)' }}></i>
+            </motion.div>
+            
+            <motion.h3 
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              style={{ fontSize: '1.5rem', marginBottom: '1rem', fontWeight: '600' }}
+            >
+              {feature.title}
+            </motion.h3>
+            
+            <motion.p 
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              transition={{ delay: 0.3 }}
+              style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', lineHeight: '1.6' }}
+            >
+              {feature.description}
+            </motion.p>
+            
+            <motion.div
+              initial={{ scale: 0 }}
+              whileInView={{ scale: 1 }}
+              transition={{ delay: 0.4 }}
+              style={{
+                width: '40px',
+                height: '2px',
+                background: 'linear-gradient(to right, var(--primary), var(--secondary))',
+                marginTop: '1rem'
+              }}
+            />
           </motion.div>
         ))}
-      </div>
+      </motion.div>
     </motion.section>
   );
 }
