@@ -1,38 +1,47 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-const heroImages = [
+const heroVideos = [
   {
-    url: "https://images.unsplash.com/photo-1566737236500-c8ac43014a67?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
-    alt: "Nightclub DJ"
-  },
-  {
-    url: "https://images.unsplash.com/photo-1571266028316-046e911c7c8f?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
-    alt: "House Party"
-  },
-  {
-    url: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
-    alt: "Concert Crowd"
-  },
-  {
-    url: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
-    alt: "Rooftop Bar"
+    src: "/Own The Night Now.mp4", // Video file should be in public folder, use forward slash
+    title: "Nightlife Experience",
+    description: "Immerse yourself in the ultimate nightlife adventure"
   }
 ];
 
 export default function Hero() {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
+  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const videoRef = useRef(null);
   const glow1Ref = useRef(null);
   const glow2Ref = useRef(null);
 
-  // Auto-sliding carousel
+  // Auto-sliding carousel for videos (if you have multiple videos)
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % heroImages.length);
-    }, 4000); // Change image every 4 seconds
+      setCurrentVideoIndex((prevIndex) => (prevIndex + 1) % heroVideos.length);
+    }, 8000); // Change video every 8 seconds
 
     return () => clearInterval(interval);
   }, []);
+
+  // Video playback controls
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.playbackRate = 2.0; // Set playback speed to 200%
+      videoRef.current.muted = true; // Mute the video
+      
+      const playVideo = () => {
+        videoRef.current.play().catch(error => {
+          console.log("Video autoplay failed:", error);
+        });
+      };
+      
+      if (isVideoLoaded) {
+        playVideo();
+      }
+    }
+  }, [currentVideoIndex, isVideoLoaded]);
 
   // Glow animation
   useEffect(() => {
@@ -53,8 +62,44 @@ export default function Hero() {
     moveGlow();
   }, []);
 
+  const handleVideoLoad = () => {
+    setIsVideoLoaded(true);
+    console.log("Video loaded successfully");
+  };
+
+  const handleVideoError = (e) => {
+    console.error("Video failed to load. Please check if the file exists in the public folder:", heroVideos[0].src);
+    e.target.style.display = 'none';
+    // Show error message
+    const errorDiv = document.createElement('div');
+    errorDiv.style.cssText = `
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      text-align: center;
+      background: rgba(0,0,0,0.8);
+      padding: 20px;
+      border-radius: 10px;
+    `;
+    errorDiv.innerHTML = `
+      <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 10px;"></i>
+      <p>Video failed to load</p>
+      <p style="font-size: 12px; margin-top: 5px;">Please check if the video file exists in the public folder</p>
+    `;
+    e.target.parentElement.appendChild(errorDiv);
+  };
+
   return (
-    <section className="hero" id="home">
+    <section className="hero" id="home" style={{
+      minHeight: '100vh',
+      display: 'flex',
+      alignItems: 'center',
+      padding: '2rem 5%',
+      position: 'relative',
+      overflow: 'hidden'
+    }}>
       {/* Animated Background Glows */}
       <div 
         ref={glow1Ref}
@@ -89,7 +134,14 @@ export default function Hero() {
         }}
       ></div>
       
-      <div className="hero-content" style={{ display: 'flex', alignItems: 'center', gap: '4rem' }}>
+      <div className="hero-content" style={{ 
+        display: 'flex', 
+        alignItems: 'center', 
+        gap: '4rem',
+        width: '100%',
+        maxWidth: '1400px',
+        margin: '0 auto'
+      }}>
         <div className="hero-text" style={{ flex: 1 }}>
           <motion.h1 
             className="fade-in"
@@ -141,7 +193,7 @@ export default function Hero() {
           </motion.div>
         </div>
         
-        {/* Auto-sliding Carousel */}
+        {/* Video Carousel */}
         <motion.div 
           className="hero-carousel"
           initial={{ opacity: 0, scale: 0.9 }}
@@ -154,17 +206,18 @@ export default function Hero() {
             borderRadius: '20px',
             overflow: 'hidden',
             boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)',
-            border: '1px solid rgba(108, 78, 244, 0.3)'
+            border: '1px solid rgba(108, 78, 244, 0.3)',
+            background: '#000'
           }}
         >
-          {heroImages.map((image, index) => (
+          {heroVideos.map((video, index) => (
             <motion.div
               key={index}
-              className="carousel-image"
+              className="carousel-video"
               initial={{ opacity: 0 }}
               animate={{ 
-                opacity: currentImageIndex === index ? 1 : 0,
-                scale: currentImageIndex === index ? 1 : 1.1
+                opacity: currentVideoIndex === index ? 1 : 0,
+                scale: currentVideoIndex === index ? 1 : 1.1
               }}
               transition={{ duration: 0.8 }}
               style={{
@@ -173,12 +226,26 @@ export default function Hero() {
                 left: 0,
                 width: '100%',
                 height: '100%',
-                backgroundImage: `url(${image.url})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                zIndex: currentImageIndex === index ? 1 : 0
+                zIndex: currentVideoIndex === index ? 1 : 0
               }}
             >
+              <video
+                ref={currentVideoIndex === index ? videoRef : null}
+                src={video.src}
+                autoPlay={currentVideoIndex === index}
+                loop
+                muted
+                playsInline
+                onLoadedData={handleVideoLoad}
+                onError={handleVideoError}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover'
+                }}
+              />
+              
+              {/* Gradient Overlay */}
               <div style={{
                 position: 'absolute',
                 bottom: 0,
@@ -188,38 +255,109 @@ export default function Hero() {
                 background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)',
                 color: 'white'
               }}>
-                <h3 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{image.alt}</h3>
-                <p style={{ opacity: 0.8 }}>Experience the nightlife like never before</p>
+                <h3 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{video.title}</h3>
+                <p style={{ opacity: 0.8 }}>{video.description}</p>
               </div>
             </motion.div>
           ))}
           
+          {/* Enhanced Video Controls Badge - More Visible */}
+          <motion.div 
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.5 }}
+            style={{
+              position: 'absolute',
+              top: '20px',
+              right: '20px',
+              zIndex: 3,
+              background: 'linear-gradient(135deg, rgba(0,0,0,0.8), rgba(0,0,0,0.6))',
+              backdropFilter: 'blur(10px)',
+              padding: '10px 16px',
+              borderRadius: '30px',
+              fontSize: '14px',
+              fontWeight: '600',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              border: '1px solid rgba(108, 78, 244, 0.5)',
+              boxShadow: '0 4px 15px rgba(0,0,0,0.3)',
+              fontFamily: 'monospace'
+            }}
+          >
+            <motion.div
+              animate={{ rotate: [0, 360] }}
+              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            >
+              <i className="fas fa-forward" style={{ fontSize: '14px', color: 'var(--accent)' }}></i>
+            </motion.div>
+            <span style={{ letterSpacing: '1px' }}>
+              <strong style={{ color: 'var(--accent)' }}>200%</strong> SPEED
+            </span>
+            <div style={{ width: '1px', height: '20px', background: 'rgba(255,255,255,0.3)' }}></div>
+            <motion.i 
+              className="fas fa-volume-mute"
+              animate={{ opacity: [0.6, 1, 0.6] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              style={{ fontSize: '14px', color: 'var(--whatsapp-green)' }}
+            ></motion.i>
+            <span><strong>MUTED</strong></span>
+          </motion.div>
+
+          {/* Bottom Left Info Badge */}
+          <motion.div 
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.7 }}
+            style={{
+              position: 'absolute',
+              bottom: '20px',
+              left: '20px',
+              zIndex: 3,
+              background: 'rgba(0,0,0,0.6)',
+              backdropFilter: 'blur(5px)',
+              padding: '6px 12px',
+              borderRadius: '20px',
+              fontSize: '11px',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}
+          >
+            <i className="fas fa-info-circle"></i>
+            <span>Video playing at 2x speed • Audio muted</span>
+          </motion.div>
+          
           {/* Carousel Indicators */}
-          <div style={{
-            position: 'absolute',
-            bottom: '20px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            display: 'flex',
-            gap: '10px',
-            zIndex: 2
-          }}>
-            {heroImages.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentImageIndex(index)}
-                style={{
-                  width: '12px',
-                  height: '12px',
-                  borderRadius: '50%',
-                  border: 'none',
-                  background: currentImageIndex === index ? 'var(--accent)' : 'rgba(255,255,255,0.5)',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease'
-                }}
-              />
-            ))}
-          </div>
+          {heroVideos.length > 1 && (
+            <div style={{
+              position: 'absolute',
+              bottom: '20px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              display: 'flex',
+              gap: '10px',
+              zIndex: 2
+            }}>
+              {heroVideos.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentVideoIndex(index)}
+                  style={{
+                    width: '12px',
+                    height: '12px',
+                    borderRadius: '50%',
+                    border: 'none',
+                    background: currentVideoIndex === index ? 'var(--accent)' : 'rgba(255,255,255,0.5)',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease'
+                  }}
+                />
+              ))}
+            </div>
+          )}
         </motion.div>
       </div>
     </section>
